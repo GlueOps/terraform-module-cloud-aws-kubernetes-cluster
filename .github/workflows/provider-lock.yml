@@ -1,0 +1,80 @@
+name: Provider lock file
+on:
+  - pull_request
+
+concurrency:
+  group: provider-lock-${{ github.head_ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # Runs PR code, so it gets no secrets; only the lock file is handed to the push job.
+  generate:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7
+      with:
+        ref: ${{ github.event.pull_request.head.ref }}
+        persist-credentials: false
+
+    - name: Regenerate lock file
+      uses: docker://ghcr.io/opentofu/opentofu:1.12.11@sha256:ae44a91174ff9f539123f654c396a96a443dfeb5c5c622f474c4a4b0c061a7b5
+      with:
+        entrypoint: /bin/sh
+        args: glueops-tests/lock.sh
+
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: lock
+        path: glueops-tests/.terraform.lock.hcl
+        include-hidden-files: true
+        if-no-files-found: error
+
+  push:
+    needs: generate
+    runs-on: ubuntu-latest
+    steps:
+    # App token (not GITHUB_TOKEN) so the pushed commit triggers the required workflows.
+    - uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
+      id: app-token
+      with:
+        app-id: ${{ secrets.RELEASE_PLEASE_APP_ID }}
+        private-key: ${{ secrets.RELEASE_PLEASE_APP_PRIVATE_KEY }}
+        permission-contents: write
+
+    - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7
+      with:
+        ref: ${{ github.event.pull_request.head.ref }}
+        persist-credentials: false
+
+    - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        name: lock
+        path: ${{ runner.temp }}/lock
+
+    - name: Push lock file changes back to the PR
+      env:
+        TOKEN: ${{ steps.app-token.outputs.token }}
+        REPO: ${{ github.repository }}
+        BRANCH: ${{ github.event.pull_request.head.ref }}
+      run: |
+        # Copy only the lock file out of the artifact, never anything else it might contain.
+        # rm first: the PR could commit the lock as a symlink (e.g. to .git/config) for cp to write through.
+        rm -f glueops-tests/.terraform.lock.hcl
+        cp "${RUNNER_TEMP}/lock/.terraform.lock.hcl" glueops-tests/.terraform.lock.hcl
+        git add glueops-tests/.terraform.lock.hcl
+        if git diff --cached --quiet; then
+          echo "Lock file is up to date"
+          exit 0
+        fi
+        url="https://x-access-token:${TOKEN}@github.com/${REPO}.git"
+        # github@glueops.dev is in the org Renovate config's gitIgnoredAuthors.
+        git config user.name "GlueOps Bot"
+        git config user.email github@glueops.dev
+        git commit -m "test: regenerate provider lock file"
+        # docs.yml may have pushed to the branch since checkout.
+        git pull --rebase "$url" "$BRANCH"
+        git push "$url" "HEAD:${BRANCH}"
