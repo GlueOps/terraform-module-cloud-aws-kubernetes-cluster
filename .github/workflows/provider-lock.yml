@@ -21,7 +21,7 @@ jobs:
         persist-credentials: false
 
     - name: Regenerate lock file
-      uses: docker://ghcr.io/opentofu/opentofu:1.12.11@sha256:ae44a91174ff9f539123f654c396a96a443dfeb5c5c622f474c4a4b0c061a7b5
+      uses: docker://ghcr.io/opentofu/opentofu:1.13.11@sha256:5223c0208298aa2af371ed072cb2401b60823c5508e56060d0b89d60c19a691f
       with:
         entrypoint: /bin/sh
         args: glueops-tests/lock.sh
