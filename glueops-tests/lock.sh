@@ -10,7 +10,7 @@ if ! out=$(tofu init -backend=false -input=false -no-color 2>&1); then
     *"does not match configured version constraint"*)
       echo "A provider pin changed; upgrading the lock file"
       tofu init -upgrade -backend=false -input=false -no-color ;;
-    *) echo "$out"; exit 1 ;;
+    *) printf '%s\n' "$out"; exit 1 ;;
   esac
 fi
 
