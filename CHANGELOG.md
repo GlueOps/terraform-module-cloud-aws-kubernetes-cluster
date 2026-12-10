@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.56.0](https://github.com/GlueOps/terraform-module-cloud-aws-kubernetes-cluster/compare/v0.55.0...v0.56.0) (2026-12-10)
+
+
+### Features
+
+* **deps:** update dependency glueops/codespaces to v0.171.0 ([#462](https://github.com/GlueOps/terraform-module-cloud-aws-kubernetes-cluster/issues/462)) ([bee506c](https://github.com/GlueOps/terraform-module-cloud-aws-kubernetes-cluster/commit/bee506c6552812ef3655126d2de99c6427f85f54))
+
+
+### Bug Fixes
+
+* pin provider versions to the versions captains use today ([#463](https://github.com/GlueOps/terraform-module-cloud-aws-kubernetes-cluster/issues/463)) ([2c5d02f](https://github.com/GlueOps/terraform-module-cloud-aws-kubernetes-cluster/commit/2c5d02f31a497d86eba9185eb70d38c001d1b892))
+
 ## [0.55.0](https://github.com/GlueOps/terraform-module-cloud-aws-kubernetes-cluster/compare/v0.54.0...v0.55.0) (2026-11-03)
 
 
