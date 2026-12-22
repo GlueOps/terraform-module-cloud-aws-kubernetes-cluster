@@ -151,6 +151,17 @@ variable "iam_role_to_assume" {
   description = "The full ARN of the IAM role to assume"
 }
 
+variable "iam_role_external_id" {
+  type        = string
+  nullable    = false
+  description = "The external ID (a UUID) that the role in iam_role_to_assume requires, set with setup-role.sh from https://github.com/GlueOps/aws-customer-access. It is not a secret. Use a literal value, not a resource output."
+
+  validation {
+    condition     = can(regex("^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$", var.iam_role_external_id))
+    error_message = "iam_role_external_id must be a UUID with no spaces. If the role already requires an external ID, it is in the role's trust policy under sts:ExternalId. See \"Upgrade from v0.56.0 or older\" in this module's README."
+  }
+}
+
 variable "peering_configs" {
   description = "A list of maps containing VPC peering configuration details"
   type = list(object({

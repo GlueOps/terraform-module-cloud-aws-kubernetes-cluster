@@ -22,6 +22,8 @@ terraform {
 provider "aws" {
   region = var.region
   assume_role {
-    role_arn = var.iam_role_to_assume
+    role_arn     = var.iam_role_to_assume
+    external_id  = var.iam_role_external_id
+    session_name = "glueops-opentofu"
   }
 }
