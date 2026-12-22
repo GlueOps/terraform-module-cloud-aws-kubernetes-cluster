@@ -1,7 +1,8 @@
 module "captain" {
-  iam_role_to_assume = "arn:aws:iam::761182885829:role/glueops-captain-role"
-  source             = "../"
-  eks_version        = "1.35"
+  iam_role_to_assume   = "arn:aws:iam::761182885829:role/glueops-captain-role"
+  iam_role_external_id = "53f1bc97-f71e-429d-8f66-35e7bde60c17"
+  source               = "../"
+  eks_version          = "1.35"
   # kubernetesVersion and addonName provided
   # renovate: eksAddonsFilter={"kubernetesVersion":"1.35","addonName":"aws-ebs-csi-driver"}
   csi_driver_version = "v1.67.2-eksbuild.1"

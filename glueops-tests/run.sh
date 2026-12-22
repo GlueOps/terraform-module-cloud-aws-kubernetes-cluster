@@ -2,6 +2,8 @@
 
 set -e
 
+. ./aws-login.sh
+
 echo "::group::Destroy anything left running"
 ./destroy-aws.sh
 echo "::endgroup::"
@@ -17,7 +19,7 @@ echo "::endgroup::"
 
 echo "::group::Configuring Kubernetes"
 echo "Authenticate with Kubernetes"
-aws eks update-kubeconfig --region us-west-2 --name captain-cluster --role-arn arn:aws:iam::761182885829:role/glueops-captain-role
+aws eks update-kubeconfig --region us-west-2 --name captain-cluster --profile test-account
 
 echo "Show current storageclasses (immediately after bootstrap)"
 kubectl get storageclass -A
