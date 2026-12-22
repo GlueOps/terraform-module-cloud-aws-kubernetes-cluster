@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.57.0](https://github.com/GlueOps/terraform-module-cloud-aws-kubernetes-cluster/compare/v0.56.0...v0.57.0) (2026-12-22)
+
+
+### ⚠ BREAKING CHANGES
+
+* `iam_role_external_id` is now required. Generate a UUID for each AWS account and set it when you upgrade; a role that doesn't require an external ID yet ignores it. Follow "Upgrade from v0.56.0 or older" in the README.
+
+### Features
+
+* require an external ID to assume the IAM role ([#515](https://github.com/GlueOps/terraform-module-cloud-aws-kubernetes-cluster/issues/515)) ([49fde1d](https://github.com/GlueOps/terraform-module-cloud-aws-kubernetes-cluster/commit/49fde1d58ab0d36c85595330c807a31df8a96e78))
+
 ## [0.56.0](https://github.com/GlueOps/terraform-module-cloud-aws-kubernetes-cluster/compare/v0.55.0...v0.56.0) (2026-12-10)
 
 
