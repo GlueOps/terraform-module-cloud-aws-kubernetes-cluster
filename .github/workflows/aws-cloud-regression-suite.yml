@@ -10,6 +10,9 @@ jobs:
   run_docker:
     name: Run Docker Container
     runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
     concurrency:
       group: aws_regression_suite
       cancel-in-progress: false
@@ -27,17 +30,23 @@ jobs:
         docker run -d -v $(pwd):/app --workdir /app/glueops-tests --rm --name codespaces ghcr.io/glueops/codespaces:v0.171.0 sleep infinity
         echo "::endgroup::"
 
+    - name: Log in to the GlueOps dev hub
+      uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+      with:
+        role-to-assume: arn:aws:iam::371824872543:role/github-oidc-terraform-module-cloud-aws-kubernetes-cluster
+        role-duration-seconds: 10800
+        aws-region: us-west-2
+
     - name: Running AWS Regression Suite
-      env:
-        AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      timeout-minutes: 120 # leaves time to clean up before the 3h login expires
       run: |
-        docker exec --workdir /app/glueops-tests -e AWS_SECRET_ACCESS_KEY -e AWS_ACCESS_KEY_ID=AKIA3COQJC7C2PNUKZV4 -e AWS_DEFAULT_REGION=us-west-2 codespaces sh ./run.sh
+        docker exec --workdir /app/glueops-tests -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY -e AWS_SESSION_TOKEN -e AWS_DEFAULT_REGION codespaces sh ./run.sh
   
     - name: Run AWS Destroy Only (in case previous step failed)
-      env:
-        AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
       run: |
-        docker exec --workdir /app/glueops-tests -e AWS_SECRET_ACCESS_KEY -e AWS_ACCESS_KEY_ID=AKIA3COQJC7C2PNUKZV4 -e AWS_DEFAULT_REGION=us-west-2 codespaces sh ./destroy-aws.sh
+        # A cancelled or timed-out run keeps going inside the container. Stop it, or it creates resources during the cleanup.
+        docker restart -t 1 codespaces
+        docker exec --workdir /app/glueops-tests -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY -e AWS_SESSION_TOKEN -e AWS_DEFAULT_REGION codespaces sh ./destroy-aws.sh
       if: always()
 
     - name: Delete Codespaces Container

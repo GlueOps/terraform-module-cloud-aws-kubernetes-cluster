@@ -1,5 +1,6 @@
 blocklist:
-- "0123456789" # Keep listing any accounts you want to ensure do NOT get touched. If you did this properly and are using IAM credentials that only have access to your sub account then this is less important and could be left with this default/invalid value
+- "371824872543" # GlueOps dev hub, which the tests log in through
+- "775752986630" # GlueOps production hub
 
 accounts:
   761182885829: # EVERYTHING IN THIS ACCOUNT GETS DESTROYED!!!
@@ -15,15 +16,13 @@ presets:
       IAMRolePolicyAttachment:
       - type: regex
         value: '.*OrganizationAccountAccessRole.*|.*glueops-captain.*'
+      # Created by IAM Identity Center for SSO logins to this account.
+      IAMSAMLProvider:
+      - type: regex
+        value: '.*AWSSSO_.*_DO_NOT_DELETE'
       OpsWorksUserProfile:
       - type: regex
         value: '.*OrganizationAccountAccessRole.*|.*glueops-captain.*'
-      IAMUser:
-      - "glueops-deployment-svc" # Update `glueops-deployment-svc-account-name` to whatever your IAM user you created is called
-      IAMUserPolicyAttachment:
-      - "glueops-deployment-svc -> AdministratorAccess" # Update `glueops-deployment-svc-account-name` to whatever your IAM user you created is called
-      IAMUserAccessKey:
-      - "glueops-deployment-svc -> AKIA3COQJC7C2PNUKZV4" #Update `glueops-deployment-svc-account-name` to whatever your IAM user you created is called AND change `ABCDEFGHIJKLMNOPQRST` to whatever the AccessKey ID actually is from when you created it.
       # AWS-managed defaults (e.g. default.iam-user); the ElastiCache API rejects dotted IDs so they can never be deleted
       ElasticacheUser:
       - type: regex

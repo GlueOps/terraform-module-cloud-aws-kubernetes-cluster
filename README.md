@@ -10,8 +10,6 @@ This terraform module is to help you quickly deploy a EKS cluster on Amazon Web 
 - AWS credentials that can assume that role
 - Service Quotas (Depending on Cluster Size)
 
-For more details see: https://github.com/GlueOps/terraform-module-cloud-aws-kubernetes-cluster/wiki/
-
 ### Example usage of module
 
 ```hcl
@@ -135,10 +133,12 @@ To roll back, restore the old `ref` **and** remove `iam_role_external_id`, which
 
 ### 2. Switch from the access key to the hub
 
-Do this one account at a time. **A clean plan with the old key does not prove that the external ID is right**, so don't skip the checks.
+Do this one account at a time, after part 1. **When the customer runs `setup-role.sh`, OpenTofu and kubectl stop working with the old key**, so have your hub login ready and agree on a time. If the hub can't get in, the customer can run the undo command that the script printed, which brings the old key back.
 
-1. Have the customer run [`setup-role.sh`](https://github.com/GlueOps/aws-customer-access) with `--external-id` set to the ID from part 1.
-2. Remove the old keys from your shell and any `.env` file. They silently override `AWS_PROFILE`.
+1. Send the customer the [`setup-role.sh` command](https://github.com/GlueOps/aws-customer-access#run-it) with `--tenant-account-id <their account ID>` and `--external-id <ID from part 1>` added. Without `--external-id`, the script generates a different ID and the hub can't get in.
+
+   If `iam_role_to_assume` is not `glueops-captain-role`, also add `--role-name <that role's name>`. Don't switch an existing cluster to another role, or you can lose Kubernetes admin.
+2. Remove the old keys from your shell and any `.env` file, because they silently override `AWS_PROFILE`. **Keep a copy somewhere safe until step 6 is done**: AWS never shows a secret key again.
 
    ```bash
    unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
@@ -152,11 +152,12 @@ Do this one account at a time. **A clean plan with the old key does not prove th
 5. Point kubectl at the **customer's** profile, because `--role-arn` cannot send an external ID:
 
    ```bash
-   aws eks update-kubeconfig --region us-west-2 --name captain-cluster --profile acmecorp
+   aws eks update-kubeconfig --region <cluster region> --name captain-cluster --profile acmecorp
    kubectl get nodes
    ```
 
-6. Apply a change through the hub before anyone deletes the old key. Versions v0.56.0 and older cannot use the hub, so rolling back needs that key.
+6. Apply a change through the hub before anyone deletes the old key. Versions v0.56.0 and older cannot use the hub, so rolling back to them needs that key and the script's undo command.
+7. Tell the customer that the new access works, and send them the steps to [remove the old user and key](https://github.com/GlueOps/aws-customer-access#remove-the-old-user-and-key).
 
 | Error | Fix |
 |---|---|
